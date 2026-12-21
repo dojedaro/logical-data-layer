@@ -1,0 +1,22 @@
+[
+ {"id": 1, "question": "How many customers do we have?", "sql": "SELECT COUNT(*) FROM mart.customer_360"},
+ {"id": 2, "question": "What is the total revenue in USD across all regions and months?", "sql": "SELECT ROUND(SUM(revenue_usd), 2) FROM mart.revenue_by_region_usd"},
+ {"id": 3, "question": "Which region has the highest total revenue in USD? Return the region and the revenue.", "sql": "SELECT region, ROUND(SUM(revenue_usd), 2) AS r FROM mart.revenue_by_region_usd GROUP BY region ORDER BY r DESC LIMIT 1"},
+ {"id": 4, "question": "How many orders were placed by customers in Korea?", "sql": "SELECT SUM(orders) FROM mart.revenue_by_region_usd WHERE region = 'Korea'"},
+ {"id": 5, "question": "List the top 5 customers by lifetime revenue in USD (customer_id and revenue), highest first.", "sql": "SELECT customer_id, lifetime_revenue_usd FROM mart.customer_360 ORDER BY lifetime_revenue_usd DESC, customer_id LIMIT 5"},
+ {"id": 6, "question": "How many customers have placed more than 30 orders?", "sql": "SELECT COUNT(*) FROM mart.customer_360 WHERE order_count > 30"},
+ {"id": 7, "question": "What is the average lifetime revenue in USD per enterprise-segment customer?", "sql": "SELECT ROUND(AVG(lifetime_revenue_usd), 2) FROM mart.customer_360 WHERE segment = 'enterprise'"},
+ {"id": 8, "question": "How many products are currently low on stock?", "sql": "SELECT COUNT(*) FROM mart.product_performance WHERE low_stock"},
+ {"id": 9, "question": "Which 3 products have sold the most units? Return product_id and units, highest first.", "sql": "SELECT product_id, units_sold FROM mart.product_performance ORDER BY units_sold DESC, product_id LIMIT 3"},
+ {"id": 10, "question": "What is the total revenue in USD by product category? Return category and revenue ordered by category name.", "sql": "SELECT category, ROUND(SUM(revenue_usd), 2) FROM mart.product_performance GROUP BY category ORDER BY category"},
+ {"id": 11, "question": "Which product has the highest margin percentage? Return product_id and margin_pct.", "sql": "SELECT product_id, margin_pct FROM mart.product_performance ORDER BY margin_pct DESC, product_id LIMIT 1"},
+ {"id": 12, "question": "How many orders were placed in 2025 in Europe?", "sql": "SELECT COALESCE(SUM(orders), 0) FROM mart.revenue_by_region_usd WHERE region = 'Europe' AND order_month >= DATE '2025-01-01' AND order_month < DATE '2026-01-01'"},
+ {"id": 13, "question": "In which month (order_month) was total revenue in USD highest across all regions? Return the month and revenue.", "sql": "SELECT order_month, ROUND(SUM(revenue_usd), 2) AS r FROM mart.revenue_by_region_usd GROUP BY order_month ORDER BY r DESC LIMIT 1"},
+ {"id": 14, "question": "How many customers have an average rating of at least 4?", "sql": "SELECT COUNT(*) FROM mart.customer_360 WHERE avg_rating >= 4"},
+ {"id": 15, "question": "How many reviews have a rating of 1?", "sql": "SELECT COUNT(*) FROM base.reviews WHERE rating = 1"},
+ {"id": 16, "question": "How many products are in each category? Return category and count ordered by category name.", "sql": "SELECT category, COUNT(*) FROM base.products GROUP BY category ORDER BY category"},
+ {"id": 17, "question": "Which warehouse holds the most total units of stock? Return the warehouse and the total.", "sql": "SELECT warehouse, SUM(stock_qty) AS s FROM base.inventory GROUP BY warehouse ORDER BY s DESC LIMIT 1"},
+ {"id": 18, "question": "How many customers in the small_business segment live in Japan?", "sql": "SELECT COUNT(*) FROM mart.customer_360 WHERE segment = 'small_business' AND region = 'Japan'"},
+ {"id": 19, "question": "What is the average list price in USD of products in the Electronics category?", "sql": "SELECT ROUND(AVG(list_price_usd), 2) FROM mart.product_performance WHERE category = 'Electronics'"},
+ {"id": 20, "question": "Which supplier provides the most products? Return the supplier and the product count.", "sql": "SELECT supplier, COUNT(*) AS n FROM base.supplier_costs GROUP BY supplier ORDER BY n DESC, supplier LIMIT 1"}
+]
