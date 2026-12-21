@@ -1,5 +1,5 @@
 {
- "machine": "Windows AMD64, Python 3.14.2",
+ "machine": "Windows AMD64, Python 3.14.2, DuckDB 2.0.1",
  "rows": {
   "base.customers": 2000,
   "base.orders": 50000,
@@ -10,69 +10,69 @@
  "etl_build_seconds": 0.22,
  "latency": {
   "customer_360 (sqlite+file+xml), region=Korea": {
-   "virtual_cold_engine": {
-    "median_ms": 28.08,
-    "p95_ms": 29.15
+   "virtual_uncached_engine": {
+    "median_ms": 27.173,
+    "p95_ms": 27.893
    },
    "virtual_cached_engine": {
-    "median_ms": 2.07,
-    "p95_ms": 2.55
+    "median_ms": 0.001,
+    "p95_ms": 0.001
    },
    "etl_table_engine": {
-    "median_ms": 1.01,
-    "p95_ms": 1.19
+    "median_ms": 1.007,
+    "p95_ms": 1.189
    },
-   "virtual_cold_http": {
-    "median_ms": 33.23,
-    "p95_ms": 36.18
+   "virtual_uncached_http": {
+    "median_ms": 31.698,
+    "p95_ms": 32.374
    },
    "virtual_cached_http": {
-    "median_ms": 7.86,
-    "p95_ms": 10.15
+    "median_ms": 3.31,
+    "p95_ms": 3.633
    }
   },
   "revenue_by_region_usd (sqlite+xml), region=Europe": {
-   "virtual_cold_engine": {
-    "median_ms": 21.63,
-    "p95_ms": 24.53
+   "virtual_uncached_engine": {
+    "median_ms": 19.918,
+    "p95_ms": 20.607
    },
    "virtual_cached_engine": {
-    "median_ms": 1.24,
-    "p95_ms": 1.61
+    "median_ms": 0.001,
+    "p95_ms": 0.001
    },
    "etl_table_engine": {
-    "median_ms": 0.69,
-    "p95_ms": 0.9
+    "median_ms": 0.668,
+    "p95_ms": 1.027
    },
-   "virtual_cold_http": {
-    "median_ms": 23.67,
-    "p95_ms": 25.66
+   "virtual_uncached_http": {
+    "median_ms": 23.469,
+    "p95_ms": 24.417
    },
    "virtual_cached_http": {
-    "median_ms": 3.12,
-    "p95_ms": 3.44
+    "median_ms": 1.283,
+    "p95_ms": 1.651
    }
   },
   "product_performance (sqlite+file+REST+xml), category=Electronics": {
-   "virtual_cold_engine": {
-    "median_ms": 26.37,
-    "p95_ms": 27.94
+   "virtual_uncached_engine": {
+    "median_ms": 27.045,
+    "p95_ms": 29.197
    },
    "virtual_cached_engine": {
-    "median_ms": 7.24,
-    "p95_ms": 8.03
+    "median_ms": 0.001,
+    "p95_ms": 0.001
    },
    "etl_table_engine": {
-    "median_ms": 0.9,
-    "p95_ms": 1.11
+    "median_ms": 0.936,
+    "p95_ms": 1.138
    },
-   "virtual_cold_http": {
-    "median_ms": 37.48,
-    "p95_ms": 39.33
+   "virtual_uncached_http": {
+    "median_ms": 35.699,
+    "p95_ms": 37.341
    },
    "virtual_cached_http": {
-    "median_ms": 9.68,
-    "p95_ms": 10.4
+    "median_ms": 1.849,
+    "p95_ms": 2.159
    }
   }
  },
@@ -116,7 +116,7 @@
    "API price: P0001 list_price_usd (+10 via PATCH)": 58.98,
    "XML rate: Europe revenue_usd 2026-06 (EUR per_usd 0.92 -> 0.90)": 306412.32
   },
-  "etl_rerun_seconds": 0.22
+  "etl_rerun_seconds": 0.21
  },
  "storage_bytes": {
   "source_files": {
@@ -128,14 +128,15 @@
    "shop.sqlite": 2826240
   },
   "source_total": 3601522,
-  "etl_duckdb_file": 6041600,
+  "etl_duckdb_file": 3158016,
+  "etl_duckdb_file_after_rerun_into_same_file": 6041600,
   "virtual_persisted": 0,
   "virtual_result_cache_json_bytes": 37140
  },
  "pipeline_code_lines": {
   "shared_view_sql_definitions(views.py)": 53,
-  "shared_connectors(sources.py)": 45,
-  "virtual_specific(virtual.py)": 64,
+  "shared_connectors(sources.py)": 54,
+  "virtual_specific(virtual.py)": 95,
   "etl_specific(etl.py)": 18
  }
 }

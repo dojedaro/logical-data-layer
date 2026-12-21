@@ -42,3 +42,14 @@ def test_xml_rate_change(sources, layer, tmp_path, data_dir):
     xml.write_text(xml.read_text().replace('currency="EUR" per_usd="0.92"', 'currency="EUR" per_usd="0.46"'))
     assert vq(layer, q)[0][0] == pytest.approx(old * 2, rel=1e-3)   # EUR amounts now worth twice as many USD
     assert eq(etl, q)[0][0] == pytest.approx(old)
+
+
+def test_file_sources_are_rescanned_on_every_query(layer, data_dir):
+    products = vq(layer, "SELECT COUNT(*) FROM base.products")[0][0]
+    reviews = vq(layer, "SELECT COUNT(*) FROM base.reviews")[0][0]
+    with open(data_dir / "products.csv", "a", newline="") as f:
+        f.write("P9999,New item,Toys,2026-01-01,9.99\n")
+    with open(data_dir / "reviews.jsonl", "a", newline="") as f:
+        f.write('{"review_id": 99999, "customer_id": 1, "product_id": "P0001", "rating": 5, "text": "ok", "created": "2026-01-01"}\n')
+    assert vq(layer, "SELECT COUNT(*) FROM base.products")[0][0] == products + 1   # no copy was kept
+    assert vq(layer, "SELECT COUNT(*) FROM base.reviews")[0][0] == reviews + 1

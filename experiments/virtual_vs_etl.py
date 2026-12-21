@@ -5,7 +5,7 @@ All numbers printed here are measured on this run, on this machine, on synthetic
 """
 import json, os, platform, shutil, socket, statistics, sys, time
 from pathlib import Path
-import httpx
+import duckdb, httpx
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -34,7 +34,7 @@ def timed(fn, n=N, warm=3):
     for _ in range(n):
         t = time.perf_counter(); fn(); xs.append((time.perf_counter() - t) * 1000)
     xs.sort()
-    return {"median_ms": round(statistics.median(xs), 2), "p95_ms": round(xs[int(0.95 * (len(xs) - 1))], 2)}
+    return {"median_ms": round(statistics.median(xs), 3), "p95_ms": round(xs[int(0.95 * (len(xs) - 1))], 3)}
 
 
 def loc(*files):
@@ -57,10 +57,11 @@ def main():
     cache = TTLCache(ttl=60)
     service = ViewService(layer, cache)
     start_background(create_app(service, api_key="k"), api_port)
-    out = {"machine": f"{platform.system()} {platform.machine()}, Python {platform.python_version()}",
+    out = {"machine": f"{platform.system()} {platform.machine()}, Python {platform.python_version()}, DuckDB {duckdb.__version__}",
            "rows": {t: layer.query(f"SELECT COUNT(*) FROM {t}")[1][0][0] for t in ("base.customers", "base.orders", "base.reviews", "base.products", "base.inventory")}}
 
     t = time.perf_counter(); etl = run_etl(src, WORK / "etl.duckdb"); out["etl_build_seconds"] = round(time.perf_counter() - t, 2)
+    etl_bytes = (WORK / "etl.duckdb").stat().st_size   # measured now: the rerun below rewrites the same file and leaves dead blocks
 
     # ---- 1. latency
     probes = {"customer_360 (sqlite+file+xml), region=Korea": ("mart.customer_360", "region", "Korea"),
@@ -74,10 +75,10 @@ def main():
         h = {"X-API-Key": "k"}
         with httpx.Client(timeout=30) as hc:
             lat[label] = {
-                "virtual_cold_engine": timed(lambda: layer.query(sql, [val])),
+                "virtual_uncached_engine": timed(lambda: layer.query(sql, [val])),
                 "virtual_cached_engine": timed(lambda: service.select(v, {col: val})),
                 "etl_table_engine": timed(lambda: etl.execute(sql, [val]).fetchall()),
-                "virtual_cold_http": timed(lambda: hc.get(base + "&nocache=true", headers=h).raise_for_status()),
+                "virtual_uncached_http": timed(lambda: hc.get(base + "&nocache=true", headers=h).raise_for_status()),
                 "virtual_cached_http": timed(lambda: hc.get(base, headers=h).raise_for_status()),
             }
     out["latency"] = lat
@@ -118,7 +119,8 @@ def main():
     # ---- 3. storage and code
     sizes = {p.name: p.stat().st_size for p in data.iterdir() if p.is_file()}
     out["storage_bytes"] = {"source_files": sizes, "source_total": sum(sizes.values()),
-                            "etl_duckdb_file": (WORK / "etl.duckdb").stat().st_size,
+                            "etl_duckdb_file": etl_bytes,
+                            "etl_duckdb_file_after_rerun_into_same_file": (WORK / "etl.duckdb").stat().st_size,
                             "virtual_persisted": 0,
                             "virtual_result_cache_json_bytes": len(json.dumps(list(cache._d.values()), default=str))}
     out["pipeline_code_lines"] = {"shared_view_sql_definitions(views.py)": loc("ldl/views.py"),
