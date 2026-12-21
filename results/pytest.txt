@@ -1,0 +1,57 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0 -- C:\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\rames\portfolio\logical-data-layer
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 46 items
+
+tests/test_ai.py::test_eval_set_has_20_unique_questions PASSED           [  2%]
+tests/test_ai.py::test_every_gold_query_runs_and_is_non_empty PASSED     [  4%]
+tests/test_ai.py::test_guard_blocks_unsafe_sql[DROP VIEW mart.customer_360] PASSED [  6%]
+tests/test_ai.py::test_guard_blocks_unsafe_sql[SELECT 1; DROP VIEW mart.customer_360] PASSED [  8%]
+tests/test_ai.py::test_guard_blocks_unsafe_sql[SELECT * FROM shop.orders] PASSED [ 10%]
+tests/test_ai.py::test_guard_blocks_unsafe_sql[SELECT * FROM read_csv('x.csv')] PASSED [ 13%]
+tests/test_ai.py::test_guard_blocks_unsafe_sql[SELECT * FROM live_fx] PASSED [ 15%]
+tests/test_ai.py::test_guard_blocks_unsafe_sql[SELECT * FROM information_schema.tables] PASSED [ 17%]
+tests/test_ai.py::test_guard_blocks_unsafe_sql[COPY (SELECT 1) TO 'x.csv'] PASSED [ 19%]
+tests/test_ai.py::test_guard_blocks_unsafe_sql[ATTACH 'a.db'] PASSED     [ 21%]
+tests/test_ai.py::test_guard_allows_cte_and_caps_rows PASSED             [ 23%]
+tests/test_ai.py::test_catalog_lists_only_logical_views PASSED           [ 26%]
+tests/test_ai.py::test_extract_sql PASSED                                [ 28%]
+tests/test_ai.py::test_same_result_rules PASSED                          [ 30%]
+tests/test_ai.py::test_harness_scores_stubbed_model_and_retries_once PASSED [ 32%]
+tests/test_ai.py::test_agent_gives_up_after_retry PASSED                 [ 34%]
+tests/test_api.py::test_health_is_open_everything_else_needs_key PASSED  [ 36%]
+tests/test_api.py::test_catalog PASSED                                   [ 39%]
+tests/test_api.py::test_filter_limit_and_cache_flag PASSED               [ 41%]
+tests/test_api.py::test_typed_filters PASSED                             [ 43%]
+tests/test_api.py::test_errors PASSED                                    [ 45%]
+tests/test_api.py::test_sql_injection_attempts_are_inert PASSED          [ 47%]
+tests/test_api.py::test_source_outage_gives_502 PASSED                   [ 50%]
+tests/test_api.py::test_missing_key_config_fails_fast PASSED             [ 52%]
+tests/test_cache.py::test_ttl_hit_then_expiry PASSED                     [ 54%]
+tests/test_cache.py::test_max_entries_evicts_oldest PASSED               [ 56%]
+tests/test_cache.py::test_service_serves_second_call_from_cache PASSED   [ 58%]
+tests/test_cache.py::test_cached_result_is_stale_until_ttl_but_uncached_is_fresh PASSED [ 60%]
+tests/test_connectors.py::test_generation_is_deterministic PASSED        [ 63%]
+tests/test_connectors.py::test_relational_source_counts PASSED           [ 65%]
+tests/test_connectors.py::test_csv_and_parquet_give_same_products PASSED [ 67%]
+tests/test_connectors.py::test_json_documents PASSED                     [ 69%]
+tests/test_connectors.py::test_rest_connector PASSED                     [ 71%]
+tests/test_connectors.py::test_xml_connector PASSED                      [ 73%]
+tests/test_connectors.py::test_rest_failure_is_a_clear_error PASSED      [ 76%]
+tests/test_connectors.py::test_bad_xml_is_a_clear_error PASSED           [ 78%]
+tests/test_freshness.py::test_etl_equals_virtual_at_build_time PASSED    [ 80%]
+tests/test_freshness.py::test_new_order_visible_immediately_in_virtual_but_not_etl PASSED [ 82%]
+tests/test_freshness.py::test_api_price_change PASSED                    [ 84%]
+tests/test_freshness.py::test_xml_rate_change PASSED                     [ 86%]
+tests/test_views.py::test_no_table_is_materialized PASSED                [ 89%]
+tests/test_views.py::test_customer_360_one_row_per_customer PASSED       [ 91%]
+tests/test_views.py::test_revenue_matches_independent_python_calculation PASSED [ 93%]
+tests/test_views.py::test_marts_agree_with_each_other PASSED             [ 95%]
+tests/test_views.py::test_product_margin_formula PASSED                  [ 97%]
+tests/test_views.py::test_only_needed_live_sources_are_fetched PASSED    [100%]
+
+============================= 46 passed in 8.86s ==============================
