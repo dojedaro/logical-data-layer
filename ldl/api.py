@@ -1,5 +1,6 @@
 """Publish the logical views as a REST/JSON web service with API-key auth."""
 import hmac, os
+import duckdb
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.security import APIKeyHeader
@@ -40,6 +41,8 @@ def create_app(service: ViewService, api_key: str | None = None) -> FastAPI:
             raise HTTPException(400, str(e))
         except SourceError as e:
             raise HTTPException(502, str(e))
+        except duckdb.IOException:   # a file or SQLite source could not be read; the engine message holds local paths
+            raise HTTPException(502, "a file or database source is unavailable")
         return jsonable_encoder({**result, "cached": cached})
 
     return app

@@ -53,3 +53,33 @@ def test_bad_xml_is_a_clear_error(tmp_path):
         parse_reference_xml(bad)
     with pytest.raises(SourceError):
         parse_reference_xml(tmp_path / "missing.xml")
+
+
+class Fake:   # an inventory API that answers 200 with whatever body it is given
+    def __init__(self, body): self.body = body
+    def get(self, *a, **k):
+        body = self.body
+        return type("R", (), {"raise_for_status": lambda s: None, "json": lambda s: body})()
+
+
+@pytest.mark.parametrize("body", [
+    {"error": "rate limited"},                                                             # error object with a 200
+    [{"product_id": "P0001", "price": 9.9}],                                               # renamed / missing fields
+    [{"product_id": "P0001", "stock_qty": "many", "list_price_usd": 1.0, "warehouse": "ICN"}]])   # wrong type
+def test_unexpected_rest_payload_is_an_error_not_nulls(body):
+    with pytest.raises(SourceError, match="inventory API returned"):
+        fetch_inventory(Fake(body))
+
+
+@pytest.mark.parametrize("old, new", [
+    ('per_usd="0.92"', 'per_usd="abc"'),                  # not a number
+    (' per_usd="0.92"', ''),                              # attribute missing
+    ('per_usd="0.92"', 'per_usd="0"'),                    # zero rate: every EUR amount would become infinite
+    ('<rate currency="EUR"', '<rate currency="USD"')])    # duplicated currency: the join would double-count
+def test_bad_fx_rate_is_an_error_not_a_wrong_number(data_dir, old, new):
+    xml = data_dir / "reference.xml"
+    text = xml.read_text()
+    assert old in text
+    xml.write_text(text.replace(old, new))
+    with pytest.raises(SourceError):
+        parse_reference_xml(xml)

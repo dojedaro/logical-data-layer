@@ -40,3 +40,15 @@ def test_cached_result_is_stale_until_ttl_but_uncached_is_fresh(layer, inv_clien
     assert price(use_cache=False) == before + 100  # bypass sees the change
     clk.t = 31
     assert price() == before + 100                # TTL expired
+
+
+def test_cache_hit_does_not_touch_the_engine_and_keys_keep_the_value_type(layer):
+    s = ViewService(layer, TTLCache(ttl=60))
+    first = s.select("base.customers", {"customer_id": "3"})[0]
+    def boom(*a, **k): raise AssertionError("the engine must not be called on a cache hit")
+    real = layer.columns, layer.query
+    layer.columns = layer.query = boom
+    assert s.select("base.customers", {"customer_id": "3"}) == (first, True)
+    layer.columns, layer.query = real
+    assert s.select("base.customers", {"name": 1})[1] is False
+    assert s.select("base.customers", {"name": True})[1] is False   # 1 == True in Python; they must not share a key

@@ -39,3 +39,13 @@ def test_only_needed_live_sources_are_fetched(layer):
     layer.src.inventory_client = Boom()
     layer.query("SELECT COUNT(*) FROM mart.revenue_by_region_usd")  # sqlite + xml only
     assert layer.kinds_for("SELECT * FROM mart.product_performance") == {"derived", "sqlite", "file", "rest", "xml"}
+
+
+def test_live_sources_are_refreshed_however_the_view_is_spelled(layer):
+    # Regression: dependencies were found with a case-sensitive regex over the SQL text, so on a new layer these
+    # read the empty start-up tables (0 revenue rows, NULL stock) and raised nothing.
+    assert layer.query("SELECT COUNT(*) FROM MART.REVENUE_BY_REGION_USD")[1][0][0] > 0
+    assert layer.query('SELECT COUNT(stock_qty) FROM "mart" . "product_performance"')[1] == [(50,)]
+    assert layer.kinds_for("WITH base AS (SELECT 1 AS x) SELECT x FROM base") == set()   # a CTE is not a view
+    # A statement DuckDB cannot serialize is treated as touching every live source: slower, never stale.
+    assert layer.kinds_for("PIVOT base.orders ON currency USING SUM(amount_local)") == {"rest", "xml"}

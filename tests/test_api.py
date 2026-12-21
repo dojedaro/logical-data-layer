@@ -62,3 +62,18 @@ def test_missing_key_config_fails_fast(layer, monkeypatch):
     monkeypatch.delenv("LDL_API_KEY", raising=False)
     with pytest.raises(RuntimeError):
         create_app(ViewService(layer))
+
+
+def test_cache_hit_needs_no_source_and_file_outage_is_502(layer, data_dir):
+    c = TestClient(create_app(ViewService(layer, TTLCache(60)), api_key="secret"))
+    url = "/views/mart.product_performance?limit=3"
+    assert c.get(url, headers=H).json()["cached"] is False
+    class Down:
+        def get(self, *a, **k): raise ConnectionError("refused")
+    layer.src.inventory_client = Down()
+    (data_dir / "products.csv").rename(data_dir / "products.csv.gone")
+    assert c.get(url, headers=H).json()["cached"] is True                  # served from RAM with two sources down
+    assert c.get(url + "&nocache=true", headers=H).status_code == 502
+    assert c.get("/views/base.products?nocache=true", headers=H).status_code == 502   # file source: 502, not 500
+    (data_dir / "reference.xml").write_text("<feed><rates>")
+    assert c.get("/views/base.fx_rates?nocache=true", headers=H).status_code == 502   # malformed XML feed

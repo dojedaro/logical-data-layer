@@ -69,3 +69,27 @@ def test_agent_gives_up_after_retry(layer):
     a = ag.Agent(layer, client=Stub(["```sql\nDROP VIEW x\n```", "```sql\nSELECT * FROM shop.orders\n```"]), model="stub")
     out = a.ask("anything")
     assert out["error"] and out["attempts"] == 2 and out["rows"] == []
+
+
+def test_guard_reads_the_parse_tree_not_the_sql_text(layer, data_dir):
+    # The first five got past the earlier regex guard and returned rows; the rest are CTE-scope and DESCRIBE tricks.
+    csv, pq = (str(data_dir / f).replace("\\", "/") for f in ("products.csv", "products.parquet"))
+    for sql in [f"SELECT * FROM '{csv}'",
+                f"SELECT x.* FROM mart.customer_360 c, parquet_scan('{pq}') x",
+                'SELECT table_name FROM "information_schema"."tables"',
+                "SELECT s.name FROM base.products p, duckdb_settings() s",
+                "SELECT (SELECT COUNT(*) FROM sqlite_master)",
+                "WITH live_fx AS (SELECT * FROM live_fx) SELECT * FROM live_fx",
+                "SELECT * FROM (WITH live_fx AS (SELECT 1 AS c) SELECT * FROM live_fx) a, live_fx b",
+                "SELECT * FROM (DESCRIBE mart.customer_360)"]:
+        with pytest.raises(PermissionError):
+            layer.query_readonly(sql)
+
+
+def test_guard_accepts_any_spelling_of_a_logical_view(layer):
+    n = layer.query("SELECT COUNT(*) FROM mart.customer_360")[1]
+    assert layer.query_readonly('SELECT COUNT(*) FROM "mart"."customer_360"')[1] == n
+    assert layer.query_readonly("SELECT COUNT(*) FROM MART.CUSTOMER_360")[1] == n
+    # words the old text blocklist rejected are harmless inside a string literal
+    assert layer.query_readonly("SELECT COUNT(*) FROM base.reviews WHERE text = 'load shop copy'")[1] == [(0,)]
+    assert len(layer.query_readonly("SELECT r FROM range(3) t(r)")[1]) == 3

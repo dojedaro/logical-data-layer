@@ -31,7 +31,9 @@ class Agent:
         self.catalog = build_catalog(layer)
 
     def _complete(self, messages):
-        r = self.client.messages.create(model=self.model, max_tokens=800, temperature=0,
+        # No temperature: current Claude models reject non-default sampling parameters with a 400.
+        # max_tokens leaves room for the model's default thinking, which counts toward the cap.
+        r = self.client.messages.create(model=self.model, max_tokens=4096,
                                         system=f"{SYSTEM}\n\nCatalog:\n{self.catalog}", messages=messages)
         return "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
 
